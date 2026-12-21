@@ -19,10 +19,14 @@ ol {
 	list-style: none;
 }
 
+section {
+	container-type: inline-size;
+}
+
 .opening {
-	--unit: min((100vw - 56px) / 2000, (100svh - 40px) / 2505);
+	--unit: min((100cqw - 40px) / 2000, (100svh - 40px) / 2505);
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	place-content: center;
 	justify-items: start;
 	align-items: start;
@@ -32,6 +36,7 @@ ol {
 
 .opening > .paper {
 	width: calc(var(--short) * var(--unit));
+	height: calc(var(--long) * var(--unit));
 }
 
 .opening > .paper:nth-child(odd) {
@@ -43,26 +48,56 @@ ol {
 }
 
 .more, .small {
-	display: grid;
-	gap: 18px;
 	margin: 32px auto;
-	place-items: center;
+	gap: 18px;
 }
 
 .more {
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
 	max-width: 1560px;
+	--columns: 1;
+}
+
+.more > .paper {
+	flex: none;
+	width: calc((100% + 18px) / var(--columns) - 18px);
+}
+
+@media (min-width: 732px) {
+	.more {
+		--columns: 2;
+	}
+}
+
+@media (min-width: 1090px) {
+	.more {
+		--columns: 3;
+	}
+}
+
+@media (min-width: 1448px) {
+	.more {
+		--columns: 4;
+	}
 }
 
 .small {
+	display: grid;
+	place-items: center;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
 }
 
+.small > .paper {
+	width: 100%;
+}
+
 .paper {
-	--ratio: calc(var(--short) / var(--long));
 	position: relative;
 	container-type: size;
-	aspect-ratio: var(--ratio);
+	max-width: 100%;
 	min-width: 0;
 	min-height: 0;
 	overflow: hidden;
@@ -73,8 +108,19 @@ section > ol > .paper {
 }
 
 .more > .paper, .small > .paper {
-	--ratio: calc(var(--long) / var(--short));
-	width: 100%;
+	container-type: normal;
+}
+
+.more > .paper::before, .small > .paper::before {
+	content: "";
+	display: block;
+	padding-top: calc(100% * var(--short) / var(--long));
+}
+
+.more > .paper > label, .small > .paper > span {
+	position: absolute;
+	inset: 0;
+	font-size: min(16px, 4vw);
 }
 
 .paper > label, .leaf > span {
@@ -90,7 +136,7 @@ section > ol > .paper {
 }
 
 .small > .paper > span {
-	font-size: min(16px, 10cqi, 26cqb);
+	font-size: min(15px, 4vw);
 	padding: 4px;
 }
 
@@ -100,6 +146,8 @@ section > ol > .paper {
 
 .paper > input {
 	position: absolute;
+	inset: 0;
+	margin: 0;
 	width: 1px;
 	height: 1px;
 	opacity: 0;
@@ -116,110 +164,93 @@ section > ol > .paper {
 }
 
 .split {
+	--parent: calc(var(--long) / var(--short));
 	display: none;
 	position: absolute;
 	inset: 0;
-	container-type: size;
-	place-items: center;
+	overflow: hidden;
 	background: #fff;
 }
 
 .paper > input:checked ~ .split {
-	display: grid;
+	display: block;
+}
+
+.rows, .more .cols {
+	--x: 0%;
+	--y: 50%;
+	--horizontal: var(--line);
+	--vertical: 0;
+}
+
+.cols, .more .rows {
+	--x: 50%;
+	--y: 0%;
+	--horizontal: 0;
+	--vertical: var(--line);
 }
 
 .split::after {
 	content: "";
 	position: absolute;
-	inset: 0;
+	inset: var(--y) 0 0 var(--x);
+	border-top: var(--horizontal);
+	border-left: var(--vertical);
 	pointer-events: none;
 }
 
-.opening .rows::after, .more .cols::after {
-	top: 50%;
-	border-top: var(--line);
+.split > .paper {
+	--fit: calc(var(--parent) * var(--long) / var(--short));
+	--along: min(50%, calc(100% / var(--fit)));
+	--across: min(100%, calc(50% * var(--fit)));
+	position: absolute;
+	margin: auto;
+	inset: 0 var(--x) var(--y) 0;
+	width: var(--across);
+	height: var(--along);
 }
 
-.opening .cols::after, .more .rows::after {
-	left: 50%;
-	border-left: var(--line);
+.split > .paper:last-child {
+	inset: var(--y) 0 0 var(--x);
 }
 
-.rows {
-	grid-template: repeat(2, minmax(0, 1fr)) / 100%;
-}
-
-.cols {
-	grid-template: 100% / repeat(2, minmax(0, 1fr));
-}
-
-.rows > .paper {
-	--ratio: calc(var(--long) / var(--short));
-	width: min(100%, calc(50cqh * var(--ratio)));
-}
-
-.cols > .paper {
-	width: min(100%, calc(100cqh * var(--ratio)));
-}
-
-.more .rows {
-	grid-template: 100% / repeat(2, minmax(0, 1fr));
-}
-
-.more .cols {
-	grid-template: repeat(2, minmax(0, 1fr)) / 100%;
-}
-
-.more .rows > .paper {
-	--ratio: calc(var(--short) / var(--long));
-	width: min(100%, calc(100cqh * var(--ratio)));
-}
-
-.more .cols > .paper {
-	--ratio: calc(var(--long) / var(--short));
-	width: min(100%, calc(50cqh * var(--ratio)));
+.opening .cols > .paper, .more .rows > .paper {
+	width: var(--along);
+	height: var(--across);
 }
 
 @media (min-aspect-ratio: 6/5) {
 	.opening {
-		--unit: min((100vw - 56px) / 2828, (100svh - 40px) / 1788);
+		--unit: min((100cqw - 40px) / 2828, (100svh - 40px) / 1788);
 	}
 
 	.opening > .paper {
-		--ratio: calc(var(--long) / var(--short));
 		width: calc(var(--long) * var(--unit));
-	}
-
-	.opening .rows::after {
-		top: 0;
-		left: 50%;
-		border-top: 0;
-		border-left: var(--line);
-	}
-
-	.opening .cols::after {
-		top: 50%;
-		left: 0;
-		border-left: 0;
-		border-top: var(--line);
+		height: calc(var(--short) * var(--unit));
 	}
 
 	.opening .rows {
-		grid-template: 100% / repeat(2, minmax(0, 1fr));
+		--x: 50%;
+		--y: 0%;
+		--horizontal: 0;
+		--vertical: var(--line);
 	}
 
 	.opening .cols {
-		grid-template: repeat(2, minmax(0, 1fr)) / 100%;
+		--x: 0%;
+		--y: 50%;
+		--horizontal: var(--line);
+		--vertical: 0;
 	}
 
 	.opening .rows > .paper {
-		--ratio: calc(var(--short) / var(--long));
-		width: min(100%, calc(100cqh * var(--ratio)));
+		width: var(--along);
+		height: var(--across);
 	}
 
 	.opening .cols > .paper {
-		--ratio: calc(var(--long) / var(--short));
-		width: min(100%, calc(50cqh * var(--ratio)));
+		width: var(--across);
+		height: var(--along);
 	}
 }
 
